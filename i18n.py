@@ -197,8 +197,8 @@ RU.update(
 )
 RU.update(
     {
-        "start.title": "Перетащите файлы прибора сюда",
-        "start.note": "Несколько файлов или папку: CFX, QuantStudio, Rotor-Gene, RDML, CSV",
+        "start.title": "Перетащите сюда файлы или папку",
+        "start.note": "CFX, QuantStudio, Rotor-Gene, RDML или CSV",
         "ui.role_keep": "Роль: без изменений",
         "start.add": "Выбрать файлы…",
         "start.open": "Открыть проект…",
@@ -310,6 +310,13 @@ RU.update(
 
 RU.update(
     {
+        "window.minimize": "Свернуть",
+        "window.maximize": "Развернуть",
+        "window.restore": "Восстановить",
+        "window.close": "Закрыть",
+        "window.light": "Светлая",
+        "window.dark": "Тёмная",
+        "window.language": "Язык",
         "menu.file": "Файл", "menu.edit": "Правка", "menu.view": "Вид", "menu.help": "Справка",
         "act.new": "Новый проект", "act.open": "Открыть…", "act.recent": "Последние", "act.save": "Сохранить",
         "act.save_as": "Сохранить как…", "act.add_run": "Добавить запуск…", "act.import_layout": "Импорт разметки…",

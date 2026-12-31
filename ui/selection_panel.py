@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QComboBox, QGridLayout, QLabel, QLineEdit, QPushButton, QWidget
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 from i18n import tr
 from qpcr_core.models import ROLES, Project, Run
@@ -32,23 +32,40 @@ class SelectionPanel(QWidget):
         self.exclude_button = QPushButton(tr("ui.exclude"))
         self.include_button = QPushButton(tr("ui.include"))
 
-        grid = QGridLayout(self)
-        grid.setContentsMargins(0, 6, 0, 0)
-        grid.setHorizontalSpacing(6)
-        grid.setVerticalSpacing(6)
-        grid.addWidget(self.label, 0, 0, 1, 4)
-        for column, widget in enumerate((self.target_edit, self.sample_edit, self.group_edit, self.quantity_edit)):
-            grid.addWidget(widget, 1, column)
-        grid.addWidget(self.role_combo, 2, 0)
-        grid.addWidget(self.apply_button, 2, 1)
-        grid.addWidget(self.series_button, 2, 2)
-        exclude_box = QWidget()
-        exclude_row = QGridLayout(exclude_box)
-        exclude_row.setContentsMargins(0, 0, 0, 0)
-        exclude_row.setHorizontalSpacing(6)
-        exclude_row.addWidget(self.exclude_button, 0, 0)
-        exclude_row.addWidget(self.include_button, 0, 1)
-        grid.addWidget(exclude_box, 2, 3)
+        self.setObjectName("selectionPanel")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 7, 10, 10)
+        layout.setSpacing(7)
+        header = QHBoxLayout()
+        header.addWidget(self.label, 1)
+        for button in (self.exclude_button, self.include_button):
+            button.setObjectName("wellAction")
+            header.addWidget(button)
+        layout.addLayout(header)
+
+        fields = QGridLayout()
+        fields.setHorizontalSpacing(6)
+        fields.setVerticalSpacing(3)
+        for column, (edit, key) in enumerate((
+            (self.target_edit, "ui.target"),
+            (self.sample_edit, "ui.col.sample"),
+            (self.group_edit, "ui.col.group"),
+            (self.quantity_edit, "ui.col.quantity"),
+        )):
+            caption = QLabel(tr(key))
+            caption.setObjectName("fieldCaption")
+            caption.setBuddy(edit)
+            edit.setAccessibleName(caption.text())
+            fields.addWidget(caption, 0, column)
+            fields.addWidget(edit, 1, column)
+            fields.setColumnStretch(column, 1)
+        layout.addLayout(fields)
+        actions = QHBoxLayout()
+        actions.addWidget(self.role_combo, 1)
+        actions.addWidget(self.series_button)
+        actions.addWidget(self.apply_button)
+        layout.addLayout(actions)
 
         self.apply_button.clicked.connect(lambda: self.apply_requested.emit())
         self.series_button.clicked.connect(lambda: self.series_requested.emit())
@@ -84,7 +101,8 @@ class SelectionPanel(QWidget):
             (self.group_edit, groups, "ui.col.group"),
             (self.quantity_edit, quantities, "ui.col.quantity"),
         ):
-            edit.setPlaceholderText(self._summary(values, tr(name)))
+            empty = "—" if edit is self.quantity_edit else tr(name)
+            edit.setPlaceholderText(self._summary(values, empty))
 
     @staticmethod
     def _summary(values: list[str], empty: str) -> str:

@@ -342,7 +342,7 @@ class DataTable(QWidget):
         self.filter.textChanged.connect(self.set_filter)
 
         hint = QLabel(tr("ui.paste_hint"), self)
-        hint.setStyleSheet("color: gray;")
+        hint.setObjectName("fieldCaption")
         font = hint.font()
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1.0))
         hint.setFont(font)
@@ -351,6 +351,7 @@ class DataTable(QWidget):
         self.table.setModel(self.proxy)
         self.table.setSortingEnabled(True)
         self.table.setAlternatingRowColors(True)
+        self.table.verticalHeader().setDefaultSectionSize(28)
         self.table.setItemDelegateForColumn(_COL["role"], RoleDelegate(self.table))
         self.table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeMode.ResizeToContents

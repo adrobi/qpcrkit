@@ -114,8 +114,8 @@ EN.update(
 )
 EN.update(
     {
-        "start.title": "Drop instrument files here",
-        "start.note": "Several files or a folder: CFX, QuantStudio, Rotor-Gene, RDML, CSV",
+        "start.title": "Drop files or a folder here",
+        "start.note": "CFX, QuantStudio, Rotor-Gene, RDML or CSV",
         "ui.role_keep": "Role: unchanged",
         "start.add": "Choose files…",
         "start.open": "Open project…",
@@ -227,6 +227,13 @@ EN.update(
 
 EN.update(
     {
+        "window.minimize": "Minimize",
+        "window.maximize": "Maximize",
+        "window.restore": "Restore",
+        "window.close": "Close",
+        "window.light": "Light",
+        "window.dark": "Dark",
+        "window.language": "Language",
         "menu.file": "File", "menu.edit": "Edit", "menu.view": "View", "menu.help": "Help",
         "act.new": "New project", "act.open": "Open…", "act.recent": "Recent", "act.save": "Save",
         "act.save_as": "Save as…", "act.add_run": "Add run…", "act.import_layout": "Import layout…",

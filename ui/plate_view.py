@@ -260,11 +260,13 @@ class PlateView(QWidget):
             base = QColor(self._target_colors.get(target, pal["accent"]))
 
         fill = QColor(base)
-        fill.setAlpha(105 if self.dark else 75)
+        fill.setAlpha(68 if self.dark else 46)
         if all_excluded:
             fill.setAlpha(40 if self.dark else 28)
 
         border = QColor(pal["qc_err"]) if all_excluded else base
+        if not all_excluded:
+            border.setAlpha(145)
         cq = None
         for reaction in reactions:
             if not reaction.excluded:
@@ -331,8 +333,13 @@ class PlateView(QWidget):
                     painter.setPen(QPen(QColor(pal["selection"]), 2.0))
                 else:
                     painter.setPen(QPen(border, 1.2))
-                radius = 3.0 if rows >= 16 or cols >= 24 else 5.0
+                radius = 3.0 if rows >= 16 or cols >= 24 else 4.0
                 painter.drawRoundedRect(rect, radius, radius)
+
+                if (row, col) in self._selection and cell >= 20:
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.setPen(QPen(QColor(pal["bg"]), 1.4))
+                    painter.drawRoundedRect(rect.adjusted(2, 2, -2, -2), 2, 2)
 
                 if excluded:
                     painter.setPen(QPen(QColor(pal["qc_err"]), max(1.0, cell * 0.05)))
@@ -348,7 +355,7 @@ class PlateView(QWidget):
 
                 if cell >= 12 and not self.compact:
                     font = QFont(self.font())
-                    font.setPointSize(max(6, min(11, int(cell * 0.24))))
+                    font.setPixelSize(max(8, min(13, int(cell * 0.32))))
                     painter.setFont(font)
                     painter.setPen(QColor(pal["text"]))
                     painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, label)

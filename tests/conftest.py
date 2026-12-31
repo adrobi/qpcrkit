@@ -46,6 +46,8 @@ RUN1, RUN2 = _ROOT / "examples" / "demo_run1.csv", _ROOT / "examples" / "demo_ru
 
 @pytest.fixture
 def win(qapp):
+    from PySide6.QtCore import QCoreApplication, QEvent
+
     from qpcr_core.config import AppConfig
     from ui.main_window import MainWindow
 
@@ -56,7 +58,11 @@ def win(qapp):
     yield w
     w.editor.mark_saved(Path("x"))  # no close prompt
     w.close()
+    qapp.processEvents()
     w.deleteLater()
+    # processEvents alone does not flush DeferredDelete between tests.
+    # A later application-wide theme switch repolishes every surviving widget.
+    QCoreApplication.sendPostedEvents(w, QEvent.Type.DeferredDelete)
     qapp.processEvents()
 
 

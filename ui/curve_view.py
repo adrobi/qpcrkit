@@ -72,7 +72,7 @@ class CurveView(QWidget):
         self.ax.add_patch(self._veil)
 
         bar = QHBoxLayout()
-        bar.setContentsMargins(0, 0, 0, 0)
+        bar.setContentsMargins(8, 0, 0, 0)
         bar.addWidget(self.mode_combo)
         bar.addWidget(self.target_combo)
         bar.addWidget(self.auto_button)

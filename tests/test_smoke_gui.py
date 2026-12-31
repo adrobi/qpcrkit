@@ -437,3 +437,69 @@ def test_cfx_user_goes_from_dropped_files_to_ddct(win):
     assert win.curves.selected_line_count() == 1
     win.curves.target_combo.setCurrentIndex(win.curves.target_combo.findData("IL6"))
     assert win.curves.threshold_line is not None
+
+
+def test_compact_header_preserves_project_and_selection(demo, qapp):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+
+    from ui.window_frame import ResizeGrip
+
+    demo.show()
+    demo.go_to("plate")
+    demo.plate.select_coords(["A1", "A2"])
+    project = demo.editor.project
+    bar = demo.title_menu
+    demo.apply_theme("light", save=False)
+    demo.theme_button.click()
+    assert demo.dark and demo.theme_actions["dark"].isChecked()
+    demo.theme_actions["auto"].trigger()
+    assert demo.config.theme == "auto"
+    for lang in ("en", "ru", "en"):
+        index = demo.lang_combo.findText(lang.upper())
+        demo.lang_combo.setCurrentIndex(index)
+        demo.lang_combo.activated.emit(index)
+        qapp.processEvents()
+        assert demo.title_menu is bar
+        assert demo.editor.project is project
+        assert demo.plate.selected_coords() == ["A1", "A2"]
+        assert demo.current_page() == "plate"
+        assert demo.theme_actions["auto"].isChecked()
+        assert len(demo.findChildren(ResizeGrip)) == 8
+
+    assert bar.buttons["close"].toolTip() == "Close"
+    pos = QPoint(bar.actionGeometry(bar.actions()[-1]).right() + 20, 15)
+    QTest.mouseDClick(bar, Qt.MouseButton.LeftButton, pos=pos)
+    qapp.processEvents()
+    assert demo.isMaximized()
+    bar.buttons["maximize"].click()
+    assert not demo.isMaximized()
+    demo._ask_save = lambda: "cancel"
+    bar.buttons["close"].click()
+    assert demo.isVisible()
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_title_separator_covers_the_window(win, qapp, mode):
+    from ui.theme import theme
+
+    win.apply_theme(mode, save=False)
+    win.show()
+    qapp.processEvents()
+    image = win.root_stack.grab().toImage()
+    assert all(image.pixelColor(x, 0).name() == theme(mode)["border"] for x in range(image.width()))
+
+
+@pytest.mark.parametrize("language", ["ru", "en"])
+def test_compact_plate_editor_fits_small_window(demo, qapp, language):
+    demo.set_language(language)
+    demo.go_to("plate")
+    demo.resize(1024, 640)
+    demo.show()
+    qapp.processEvents()
+    assert demo.width() <= 1024 and demo.height() <= 640
+    panel = demo.selection
+    assert panel.width() >= panel.minimumSizeHint().width()
+    for edit in (panel.target_edit, panel.sample_edit, panel.group_edit, panel.quantity_edit):
+        assert edit.accessibleName()
+        assert panel.rect().contains(edit.geometry())

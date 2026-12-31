@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QSplitter,
     QStackedWidget,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -73,7 +74,8 @@ from ui.stability_tab import StabilityTab
 from ui.start_page import StartPage
 from ui.result_tabs import ExpressionTab, QcTab, StdCurveTab
 from ui.shell import PAGES, HintBar, NavRail, TopBar
-from ui.theme import app_icon, app_qss, demo_path, resolve_dark, system_is_dark
+from ui.theme import app_icon, app_qss, demo_path, icon, resolve_dark, system_is_dark, theme
+from ui.window_frame import TitleMenu, install_grips
 
 RECALC_DELAY_MS = 300
 PAGE_NAMES = tuple(name for name, _ in PAGES)
@@ -114,6 +116,7 @@ class MainWindow(QMainWindow):
         if self.config.language in ("ru", "en"):
             i18n.set_language(self.config.language)
         install_qt_translator(i18n.current_language())
+        self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
         self.setWindowIcon(app_icon())
         self.editor = ProjectEditor()
         self.results: Results | None = None
@@ -125,11 +128,15 @@ class MainWindow(QMainWindow):
         self._timer.timeout.connect(self.recalculate_now)
         self.analysis: AnalysisDialog | None = None
         self.editor.changed.connect(self._on_project_changed)
-        self.resize(1400, 860)
+        available = self.screen().availableGeometry()
+        self.resize(min(1400, available.width() - 32), min(860, available.height() - 32))
         self.setAcceptDrops(True)
         self._had_runs = False
         self._shown_run_id: str | None = None
+        self._build_title_bar()
         self._build_ui()
+        self.statusBar().setSizeGripEnabled(False)
+        install_grips(self)
         QGuiApplication.styleHints().colorSchemeChanged.connect(self._on_scheme_changed)
         self.apply_theme(self.config.theme, save=False)
         self._on_project_changed()
@@ -201,6 +208,7 @@ class MainWindow(QMainWindow):
         self.start_page.open_requested.connect(self._open_dialog)
         self.start_page.demo_requested.connect(self.open_demo)
         self.root_stack = QStackedWidget()
+        self.root_stack.setObjectName("mainPages")
         self.root_stack.addWidget(self.start_page)
         self.root_stack.addWidget(root)
         self._workspace = root
@@ -223,7 +231,7 @@ class MainWindow(QMainWindow):
 
         left = QWidget()
         left_layout = QVBoxLayout(left)
-        left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.setContentsMargins(0, 0, 8, 0)
         bar = QHBoxLayout()
         bar.addStretch(1)
         bar.addWidget(QLabel(tr("ui.color_by")))
@@ -233,12 +241,54 @@ class MainWindow(QMainWindow):
         left_layout.addWidget(self.selection)
 
         self.plate_splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.plate_splitter.setHandleWidth(2)
         self.plate_splitter.addWidget(left)
         self.plate_splitter.addWidget(self.curves)
         self.plate_splitter.setStretchFactor(0, 1)
         self.plate_splitter.setStretchFactor(1, 1)
         self.plate_splitter.setSizes([1000, 1000])
         return self.plate_splitter
+
+    def _build_title_bar(self) -> None:
+        # Keep the header alive while a language change rebuilds the workspace.
+        self.title_menu = bar = TitleMenu(self)
+        self.setMenuBar(bar)
+        brand = QWidget(bar)
+        row = QHBoxLayout(brand)
+        row.setContentsMargins(12, 3, 10, 3)
+        row.setSpacing(6)
+        logo = QLabel()
+        logo.setPixmap(self.windowIcon().pixmap(24))
+        row.addWidget(logo)
+        self.brand_name = QLabel("qpcrkit")
+        self.brand_name.setObjectName("brand")
+        row.addWidget(self.brand_name)
+        bar.setCornerWidget(brand, Qt.Corner.TopLeftCorner)
+
+        options = QWidget(bar)
+        row = QHBoxLayout(options)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        self.lang_combo = QComboBox()
+        self.lang_combo.addItems(["RU", "EN"])
+        self.lang_combo.activated.connect(lambda _: self.set_language(self.lang_combo.currentText().lower()))
+        row.addWidget(self.lang_combo)
+        self.theme_button = QToolButton()
+        self.theme_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.theme_button.clicked.connect(lambda: self.apply_theme("light" if self.dark else "dark"))
+        row.addWidget(self.theme_button)
+        row.addSpacing(8)
+        bar.add_controls(row)
+        bar.setCornerWidget(options, Qt.Corner.TopRightCorner)
+
+    def _refresh_title_bar(self) -> None:
+        ink = theme("dark" if self.dark else "light")["text"]
+        self.title_menu.refresh(ink)
+        self.lang_combo.setCurrentText(i18n.current_language().upper())
+        self.lang_combo.setAccessibleName(tr("window.language"))
+        self.theme_button.setIcon(icon("sun" if self.dark else "moon", ink))
+        self.theme_button.setText(tr("window.light" if self.dark else "window.dark"))
+        self.theme_actions.get(self.config.theme, self.theme_actions["auto"]).setChecked(True)
 
     def _build_menus(self) -> None:
         mb = self.menuBar()
@@ -268,14 +318,16 @@ class MainWindow(QMainWindow):
         self._action(edit_menu, "ui.analysis_settings", self._open_settings)
 
         view_menu = mb.addMenu(tr("menu.view"))
-        themes = QActionGroup(self)
+        self.theme_actions = {}
+        themes = QActionGroup(view_menu)
         for mode in ("auto", "light", "dark"):
             a = self._action(view_menu, f"act.theme_{mode}", lambda m=mode: self.apply_theme(m))
             a.setCheckable(True)
             a.setChecked(self.config.theme == mode)
+            self.theme_actions[mode] = a
             themes.addAction(a)
         view_menu.addSeparator()
-        langs = QActionGroup(self)
+        langs = QActionGroup(view_menu)
         for lang in ("ru", "en"):
             a = self._action(view_menu, f"act.lang_{lang}", lambda l=lang: self.set_language(l))
             a.setCheckable(True)
@@ -284,6 +336,7 @@ class MainWindow(QMainWindow):
 
         help_menu = mb.addMenu(tr("menu.help"))
         self._action(help_menu, "act.about", self._about)
+        self._refresh_title_bar()
 
     def _action(self, menu, key: str, slot, shortcut=None) -> QAction:
         action = QAction(tr(key), self)
@@ -312,6 +365,7 @@ class MainWindow(QMainWindow):
         name = self.editor.path.name if self.editor.path else tr("ui.untitled")
         self.setWindowTitle(f"qpcrkit — {name}[*]")
         self.setWindowModified(self.editor.dirty)
+        self.brand_name.setText("qpcrkit •" if self.editor.dirty else "qpcrkit")
         self.undo_action.setEnabled(self.editor.can_undo)
         self.redo_action.setEnabled(self.editor.can_redo)
         self._timer.start()
@@ -737,6 +791,7 @@ class MainWindow(QMainWindow):
 
     def _set_dark(self, dark: bool) -> None:
         self.dark = dark
+        self._refresh_title_bar()
         app = QApplication.instance()
         if app is not None and app.styleSheet() != app_qss(dark):  # re-setting repolishes every widget
             app.setStyleSheet(app_qss(dark))

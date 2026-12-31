@@ -132,31 +132,41 @@ def app_qss(dark: bool) -> str:
     return f"""
 QWidget {{ background-color: {t['bg']}; color: {t['text']}; font-size: 13px; }}
 QLabel, QCheckBox, QRadioButton {{ background-color: transparent; }}
-QLabel#dim {{ color: {t['dim']}; }}
+QLabel#dim, QLabel#fieldCaption {{ color: {t['dim']}; }}
 QMenuBar, QMenu, QToolBar, QStatusBar {{ background-color: {t['panel']}; border: none; }}
-QMenuBar {{ border-bottom: 1px solid {t['border']}; }}
-QMenu {{ border: 1px solid {t['border']}; border-radius: 8px; padding: 4px; }}
+QStackedWidget#mainPages {{ border-top: 1px solid {t['border']}; }}
+QMenuBar::item {{ padding: 7px 9px; }}
+QMenuBar QWidget {{ background-color: {t['panel']}; }}
+QMenuBar QComboBox {{ background-color: {t['card']}; }}
+QLabel#brand {{ font-size: 19px; font-weight: bold; }}
+QMenuBar QToolButton {{ border: none; padding: 5px 7px; border-radius: 0; }}
+QMenuBar QToolButton:hover {{ background-color: {t['hover']}; }}
+QMenuBar QToolButton#close:hover {{ background-color: #e84c55; }}
+QMenuBar QToolButton#close:pressed {{ background-color: #cf3842; }}
+QStatusBar {{ border-top: 1px solid {t['border']}; color: {t['dim']}; font-size: 12px; }}
+QStatusBar::item {{ border: none; }}
+QMenu {{ border: 1px solid {t['border']}; border-radius: 4px; padding: 4px; }}
 QMenu::item {{ padding: 5px 18px; border-radius: 6px; }}
 QMenuBar::item:selected, QMenu::item:selected {{ background-color: {t['accent_soft']}; color: {t['accent']}; }}
 QToolTip {{ background-color: {t['card']}; color: {t['text']}; border: 1px solid {t['border']}; padding: 3px; }}
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {{
-  background-color: {t['card']}; border: 1px solid {t['border']}; border-radius: 8px; padding: 4px 6px;
+  background-color: {t['card']}; border: 1px solid {t['border']}; border-radius: 4px; padding: 4px 6px;
 }}
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {{ border-color: {t['accent']}; }}
 QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QPushButton:disabled {{ color: {t['dim']}; background-color: {t['bg']}; }}
 QComboBox QAbstractItemView {{ background-color: {t['card']}; border: 1px solid {t['border']}; selection-background-color: {t['accent_soft']}; selection-color: {t['accent']}; }}
 QTableView, QTableWidget, QTreeView, QTreeWidget, QListView {{
   background-color: {t['card']}; alternate-background-color: {t['bg']}; gridline-color: {t['grid']};
-  border: 1px solid {t['border']}; border-radius: 10px; selection-background-color: {t['accent_soft']}; selection-color: {t['text']};
+  border: 1px solid {t['border']}; border-radius: 5px; selection-background-color: {t['accent_soft']}; selection-color: {t['text']};
 }}
-QHeaderView::section {{ background-color: {t['header_bg']}; color: {t['dim']}; border: none; border-bottom: 1px solid {t['border']}; padding: 5px 6px; }}
-QPushButton, QToolButton {{ background-color: {t['card']}; border: 1px solid {t['border']}; border-radius: 8px; padding: 5px 12px; }}
+QHeaderView::section {{ font-size: 12px; background-color: {t['header_bg']}; color: {t['dim']}; border: none; border-bottom: 1px solid {t['border']}; padding: 5px 6px; }}
+QPushButton, QToolButton {{ background-color: {t['card']}; border: 1px solid {t['border']}; border-radius: 4px; padding: 5px 10px; }}
 QPushButton:hover, QToolButton:hover {{ background-color: {t['hover']}; }}
 QPushButton#primaryBtn {{ background-color: {t['accent']}; color: {t['on_accent']}; border-color: {t['accent']}; font-weight: 600; }}
 QPushButton#primaryBtn:hover {{ background-color: {t['accent']}; border-color: {t['text']}; }}
-QGroupBox {{ border: 1px solid {t['border']}; border-radius: 10px; margin-top: 10px; padding-top: 10px; font-weight: 600; }}
+QGroupBox {{ border: 1px solid {t['border']}; border-radius: 5px; margin-top: 10px; padding-top: 10px; font-weight: 600; }}
 QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; }}
-QTabWidget::pane {{ border: 1px solid {t['border']}; border-radius: 10px; }}
+QTabWidget::pane {{ border: 1px solid {t['border']}; border-radius: 5px; }}
 QTabBar::tab {{ background-color: transparent; color: {t['dim']}; padding: 6px 14px; }}
 QTabBar::tab:selected {{ color: {t['accent']}; font-weight: 600; border-bottom: 2px solid {t['accent']}; }}
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 0; }}
@@ -164,22 +174,30 @@ QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 0; }}
 QScrollBar::handle {{ background-color: {t['border']}; border-radius: 5px; min-height: 24px; min-width: 24px; }}
 QScrollBar::handle:hover {{ background-color: {t['dim']}; }}
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ background: none; border: none; height: 0; width: 0; }}
-QSplitter::handle {{ background-color: {t['bg']}; }}
+QSplitter::handle {{ background-color: {t['border']}; }}
+QSplitter::handle:hover {{ background-color: {t['accent']}; }}
 #navRail, #topBar {{ background-color: {t['panel']}; }}
 #navRail {{ border-right: 1px solid {t['border']}; }}
 #topBar {{ border-bottom: 1px solid {t['border']}; }}
 #navRail QTreeView, #navRail QTreeWidget {{ background-color: {t['panel']}; border: none; }}
-#navButton {{ background-color: transparent; border: none; border-radius: 8px; padding: 7px 10px; text-align: left; color: {t['text']}; }}
+#navButton {{ background-color: transparent; border: none; border-radius: 4px; padding: 7px 10px; text-align: left; color: {t['text']}; }}
 #navButton:hover {{ background-color: {t['hover']}; }}
 #navButton:checked {{ background-color: {t['accent_soft']}; color: {t['accent']}; font-weight: 600; }}
 #projectName {{ font-size: 15px; font-weight: 600; background-color: transparent; }}
-#chip {{ background-color: {t['card']}; border: 1px solid {t['border']}; border-radius: 10px; padding: 4px 10px; }}
+#chip {{ background-color: {t['card']}; border: 1px solid {t['border']}; border-radius: 5px; padding: 4px 10px; }}
 #chip:hover {{ background-color: {t['hover']}; }}
 #chip[missing="true"] {{ border: 1px solid {t['warn']}; color: {t['warn']}; }}
 #chip::menu-indicator {{ image: none; width: 0; }}
-#hintBar {{ background-color: {t['accent_soft']}; border-radius: 8px; }}
+#hintBar {{ background-color: {t['accent_soft']}; border-radius: 4px; }}
 #hintBar QLabel {{ color: {t['accent']}; font-weight: 600; }}
-#startCard {{ background-color: {t['panel']}; border: 1px dashed {t['border']}; border-radius: 10px; }}
+#startBrand {{ font-size: 32px; font-weight: bold; }}
+#startTitle {{ font-size: 18px; font-weight: 600; }}
+#startCard #primaryBtn {{ padding: 8px 20px; }}
+#selectionPanel {{ background-color: {t['panel']}; border: 1px solid {t['border']}; border-radius: 5px; }}
+#selectionPanel QLabel, QLabel#fieldCaption {{ font-size: 12px; }}
+#selectionPanel #dim {{ color: {t['text']}; font-weight: 600; }}
+#wellAction {{ padding: 3px 7px; font-size: 12px; }}
+#startCard {{ background-color: {t['panel']}; border: 1px dashed {t['border']}; border-radius: 5px; }}
 """ + _controls_qss(t)
 
 
