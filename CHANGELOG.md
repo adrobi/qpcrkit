@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] — 2026-12-31
+
+### Added
+- A teal application icon with amplification curves.
+- Language and theme switches beside the menu. Drag the empty space in the top bar to move the window or double-click it to maximize or restore the window.
+
+### Changed
+- The main window opens within the available screen area. A narrower sidebar leaves more room for the plate and curve plots.
+- Selected wells have an inner outline. Labels for the target, sample, group and quantity stay visible while you edit the wells.
+- The start screen, data table and well editor use a more compact layout in both themes.
+
 ## [1.2.0] — 2026-11-07
 
 ### Added

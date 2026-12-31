@@ -62,7 +62,8 @@ handles Sanger reads.
 - Mark up wells right under the plate; name samples in series, paste a plate map or a
   *sample — group* table from Excel. Undo/redo, automatic recalculation.
 - A hint line says what is missing next. Click a point on a standard curve to exclude it.
-- The theme follows the system; light and dark can be chosen.
+- Switch between English and Russian or light and dark themes in the top bar. The theme follows the system by default.
+- Drag an empty part of the top bar to move the window. Double-click it to maximize or restore the window.
 - Command line for batch work: `qpcrkit inspect | new | analyze`.
 
 ## Download
