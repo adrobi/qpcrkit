@@ -15,6 +15,7 @@ class FigureCanvas(QWidget):
         self._layout.setContentsMargins(0, 0, 0, 0)
         self._placeholder = QLabel(placeholder)
         self._placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._placeholder.setWordWrap(True)
         self._placeholder.setObjectName("dim")
         self._layout.addWidget(self._placeholder)
         self._canvas: FigureCanvasQTAgg | None = None

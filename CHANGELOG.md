@@ -15,6 +15,9 @@ All notable changes to this project are documented here. The format follows
 - Selected wells have an inner outline. Labels for the target, sample, group and quantity stay visible while you edit the wells.
 - The start screen, data table and well editor use a more compact layout in both themes.
 
+### Fixed
+- Long hints on other pages no longer force the plate editor to open wider than the screen. The well and curve controls wrap when space is limited.
+
 ## [1.2.0] — 2026-11-07
 
 ### Added

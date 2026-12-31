@@ -10,7 +10,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QCursor
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QToolTip, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QLabel, QPushButton, QToolTip, QVBoxLayout, QWidget
 
 from i18n import tr
 from qpcr_core.curves import derivative_curve, run_uses_calculated, subtracted_curve
@@ -58,6 +58,7 @@ class CurveView(QWidget):
         self.auto_button.hide()
         self.auto_button.clicked.connect(lambda: self.threshold_reset.emit(self._threshold_target or ""))
         self.placeholder = QLabel(tr("ui.curves.none"))
+        self.placeholder.setWordWrap(True)
         self.placeholder.setObjectName("dim")
         self.placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -71,12 +72,14 @@ class CurveView(QWidget):
         self._veil = Rectangle((0, 0), 1, 1, transform=self.ax.transAxes, alpha=1 - _DIM_ALPHA, animated=True, zorder=2)
         self.ax.add_patch(self._veil)
 
-        bar = QHBoxLayout()
+        bar = QFormLayout()
+        bar.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         bar.setContentsMargins(8, 0, 0, 0)
-        bar.addWidget(self.mode_combo)
-        bar.addWidget(self.target_combo)
-        bar.addWidget(self.auto_button)
-        bar.addStretch(1)
+        targets = QHBoxLayout()
+        targets.addWidget(self.target_combo)
+        targets.addWidget(self.auto_button)
+        targets.addStretch(1)
+        bar.addRow(self.mode_combo, targets)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(bar)

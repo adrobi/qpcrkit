@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QFormLayout, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
 from i18n import tr
 from qpcr_core.models import ROLES, Project, Run
@@ -17,6 +17,7 @@ class SelectionPanel(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.label = QLabel()
+        self.label.setWordWrap(True)
         self.label.setObjectName("dim")
         self.target_edit = QLineEdit()
         self.sample_edit = QLineEdit()
@@ -62,10 +63,13 @@ class SelectionPanel(QWidget):
             fields.setColumnStretch(column, 1)
         layout.addLayout(fields)
         actions = QHBoxLayout()
-        actions.addWidget(self.role_combo, 1)
+        actions.addStretch(1)
         actions.addWidget(self.series_button)
         actions.addWidget(self.apply_button)
-        layout.addLayout(actions)
+        row = QFormLayout()
+        row.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        row.addRow(self.role_combo, actions)
+        layout.addLayout(row)
 
         self.apply_button.clicked.connect(lambda: self.apply_requested.emit())
         self.series_button.clicked.connect(lambda: self.series_requested.emit())

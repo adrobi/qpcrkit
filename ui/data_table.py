@@ -342,6 +342,7 @@ class DataTable(QWidget):
         self.filter.textChanged.connect(self.set_filter)
 
         hint = QLabel(tr("ui.paste_hint"), self)
+        hint.setWordWrap(True)
         hint.setObjectName("fieldCaption")
         font = hint.font()
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1.0))
